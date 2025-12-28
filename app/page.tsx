@@ -94,15 +94,55 @@ const Page = () => {
           />
         )}
         <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-black to-transparent">
-          <div className="mt-5 ml-5 text-white text-4xl">{story.name}</div>
+          <div className="mt-10 ml-5 text-white text-4xl">{story.name}</div>
         </div>
 
         <div className="absolute left-0 h-full w-[25%]" onClick={goToPrev} />
 
         <div className="absolute right-0 h-full w-[25%]" onClick={goToNext} />
+
+        <div className="absolute top-0 left-0 right-0 h-10 flex items-center justify-center">
+          <div className="flex gap-2 w-full">
+            {stories.map((_, index) => (
+              <Indicator
+                key={index}
+                isFilled={index < currentIndex}
+                isFilling={index === currentIndex}
+                isUnfilled={index > currentIndex}
+              />
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
 };
 
 export default Page;
+
+const Indicator = ({
+  isFilled,
+  isFilling,
+  isUnfilled,
+}: {
+  isFilled: boolean;
+  isFilling: boolean;
+  isUnfilled: boolean;
+}) => {
+  return (
+    <div className="h-1 w-full bg-white/30 overflow-hidden">
+      {isFilled && <div className="h-full w-full bg-white" />}
+
+      {isFilling && (
+        <div
+          className="h-full bg-white animate-fill"
+          style={{
+            width: "0%",
+          }}
+        />
+      )}
+
+      {isUnfilled && <div className="h-full w-0 bg-transparent" />}
+    </div>
+  );
+};
