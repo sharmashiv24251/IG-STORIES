@@ -1,148 +1,54 @@
 "use client";
+
+import StoryViewer from "@/components/StoryViewer";
+import { STORIES } from "@/constants";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const Page = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
-  const stories = [
-    {
-      image:
-        "https://plus.unsplash.com/premium_photo-1766341850481-5bb38d040ab0?q=80&w=1935&auto=format&fit=crop",
-      name: "SHIVANSH SHARMA",
-    },
-    {
-      image:
-        "https://images.unsplash.com/photo-1766366467962-685c0c081b70?q=80&w=1935&auto=format&fit=crop",
-      name: "SHIVU",
-    },
-    {
-      image:
-        "https://plus.unsplash.com/premium_photo-1766749948134-00b50a01d755?q=80&w=1935&auto=format&fit=crop",
-      name: "SHARMASHIV24251",
-    },
-    {
-      image:
-        "https://images.unsplash.com/photo-1766569590132-fb425d91d014?q=80&w=1527&auto=format&fit=crop",
-      name: "FRONTEND DEV",
-    },
-  ];
-
-  const story = stories[currentIndex];
-  const prevStory = stories[currentIndex - 1];
-  const nextStory = stories[currentIndex + 1];
-
-  useEffect(() => {
-    setIsLoading(true);
-  }, [currentIndex]);
-
-  useEffect(() => {
-    if (currentIndex >= stories.length - 1) return;
-
-    const timer = setTimeout(goToNext, 5000);
-
-    return () => clearTimeout(timer);
-  }, [currentIndex]);
-
-  const goToNext = () => {
-    setCurrentIndex((i) => {
-      if (i >= stories.length - 1) return i;
-      return i + 1;
-    });
-  };
-
-  const goToPrev = () => {
-    setCurrentIndex((i) => Math.max(0, i - 1));
-  };
+  if (selectedIndex !== null) {
+    return (
+      <StoryViewer
+        stories={STORIES}
+        initialIndex={selectedIndex}
+        onClose={() => setSelectedIndex(null)}
+      />
+    );
+  }
 
   return (
-    <div className="h-screen w-screen flex items-center justify-center">
-      <div className="h-[90%] max-w-[90%] aspect-[9/16] bg-white rounded-2xl overflow-hidden relative">
-        {isLoading && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center backdrop-blur-xl">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-white/30 border-t-white" />
+    <div className="h-screen w-screen flex items-center justify-center bg-black">
+      <div className="flex gap-4 overflow-x-auto px-6 py-4 max-w-full scrollbar-hide">
+        {STORIES.map((story, index) => (
+          <div
+            key={index}
+            onClick={() => setSelectedIndex(index)}
+            className="flex flex-col items-center gap-2 cursor-pointer group flex-shrink-0"
+          >
+            {/* Story Ring */}
+            <div className="relative p-[3px] rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 group-hover:scale-110 transition-transform duration-200">
+              <div className="p-[2px] rounded-full bg-black">
+                <div className="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden relative">
+                  <Image
+                    src={story.image}
+                    fill
+                    alt={story.name}
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+            {/* Username */}
+            <span className="text-white text-xs md:text-sm font-medium max-w-[80px] truncate text-center">
+              {story.name}
+            </span>
           </div>
-        )}
-        <Image
-          src={story.image}
-          fill
-          alt="story"
-          className="object-cover"
-          priority
-          onLoadingComplete={() => setIsLoading(false)}
-        />
-
-        {prevStory && (
-          <Image
-            src={prevStory.image}
-            alt="preload-prev"
-            width={1}
-            height={1}
-            className="hidden"
-          />
-        )}
-
-        {nextStory && (
-          <Image
-            src={nextStory.image}
-            alt="preload-next"
-            width={1}
-            height={1}
-            className="hidden"
-            priority
-          />
-        )}
-        <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-black to-transparent">
-          <div className="mt-10 ml-5 text-white text-4xl">{story.name}</div>
-        </div>
-
-        <div className="absolute left-0 h-full w-[25%]" onClick={goToPrev} />
-
-        <div className="absolute right-0 h-full w-[25%]" onClick={goToNext} />
-
-        <div className="absolute top-0 left-0 right-0 h-10 flex items-center justify-center">
-          <div className="flex gap-2 w-full">
-            {stories.map((_, index) => (
-              <Indicator
-                key={index}
-                isFilled={index < currentIndex}
-                isFilling={index === currentIndex}
-                isUnfilled={index > currentIndex}
-              />
-            ))}
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );
 };
 
 export default Page;
-
-const Indicator = ({
-  isFilled,
-  isFilling,
-  isUnfilled,
-}: {
-  isFilled: boolean;
-  isFilling: boolean;
-  isUnfilled: boolean;
-}) => {
-  return (
-    <div className="h-1 w-full bg-white/30 overflow-hidden">
-      {isFilled && <div className="h-full w-full bg-white" />}
-
-      {isFilling && (
-        <div
-          className="h-full bg-white animate-fill"
-          style={{
-            width: "0%",
-          }}
-        />
-      )}
-
-      {isUnfilled && <div className="h-full w-0 bg-transparent" />}
-    </div>
-  );
-};
