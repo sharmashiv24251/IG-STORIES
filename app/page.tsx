@@ -37,11 +37,30 @@ const Page = () => {
     setIsLoading(true);
   }, [currentIndex]);
 
+  useEffect(() => {
+    if (currentIndex >= stories.length - 1) return;
+
+    const timer = setTimeout(goToNext, 5000);
+
+    return () => clearTimeout(timer);
+  }, [currentIndex]);
+
+  const goToNext = () => {
+    setCurrentIndex((i) => {
+      if (i >= stories.length - 1) return i;
+      return i + 1;
+    });
+  };
+
+  const goToPrev = () => {
+    setCurrentIndex((i) => Math.max(0, i - 1));
+  };
+
   return (
     <div className="h-screen w-screen flex items-center justify-center">
       <div className="h-[90%] max-w-[90%] aspect-[9/16] bg-white rounded-2xl overflow-hidden relative">
         {isLoading && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/40">
+          <div className="absolute inset-0 z-20 flex items-center justify-center backdrop-blur-xl">
             <div className="h-10 w-10 animate-spin rounded-full border-4 border-white/30 border-t-white" />
           </div>
         )}
@@ -78,17 +97,9 @@ const Page = () => {
           <div className="mt-5 ml-5 text-white text-4xl">{story.name}</div>
         </div>
 
-        <div
-          className="absolute left-0 h-full w-[25%]"
-          onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-        />
+        <div className="absolute left-0 h-full w-[25%]" onClick={goToPrev} />
 
-        <div
-          className="absolute right-0 h-full w-[25%]"
-          onClick={() =>
-            setCurrentIndex((i) => Math.min(stories.length - 1, i + 1))
-          }
-        />
+        <div className="absolute right-0 h-full w-[25%]" onClick={goToNext} />
       </div>
     </div>
   );
