@@ -1,9 +1,10 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const Page = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
 
   const stories = [
     {
@@ -32,15 +33,25 @@ const Page = () => {
   const prevStory = stories[currentIndex - 1];
   const nextStory = stories[currentIndex + 1];
 
+  useEffect(() => {
+    setIsLoading(true);
+  }, [currentIndex]);
+
   return (
     <div className="h-screen w-screen flex items-center justify-center">
       <div className="h-[90%] max-w-[90%] aspect-[9/16] bg-white rounded-2xl overflow-hidden relative">
+        {isLoading && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/40">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-white/30 border-t-white" />
+          </div>
+        )}
         <Image
           src={story.image}
           fill
           alt="story"
           className="object-cover"
           priority
+          onLoadingComplete={() => setIsLoading(false)}
         />
 
         {prevStory && (
